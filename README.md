@@ -1,8 +1,12 @@
-# Python Network Scanner
+# Python Network and Port Scanners
 
-A lightweight Python ARP network scanner that discovers active devices on a local network and displays their IP addresses, MAC addresses, and known manufacturers.
+This repository contains a local-network ARP scanner and a TCP port scanner.
 
-## How It Works
+## Network Scanner (`netscan.py`)
+
+A lightweight Python ARP scanner that discovers active devices on a local network and displays their IP addresses, MAC addresses, and known manufacturers.
+
+### How It Works
 
 1. The program accepts one or more host addresses or CIDR ranges.
 2. It creates an Ethernet broadcast frame containing an ARP request for each target.
@@ -10,21 +14,13 @@ A lightweight Python ARP network scanner that discovers active devices on a loca
 4. Devices that respond are recorded by IP and MAC address.
 5. A table is printed with the discovered devices and, when available, their manufacturer information.
 
-## Requirements
-
-- Python 3
-- Scapy
-- PrettyTable
-- A network interface with access to the local network
-- Administrator/root privileges may be required to send raw packets
+### Network Scanner Usage
 
 Install the dependencies:
 
 ```bash
 python3 -m pip install -r requirements.txt
 ```
-
-## Usage
 
 Scan a single IP address:
 
@@ -44,37 +40,79 @@ Scan multiple targets:
 sudo python3 netscan.py -t 192.168.1.10 192.168.1.0/24
 ```
 
-On Windows, run the command prompt or terminal with an appropriate elevated privilege level and omit `sudo`:
+On Windows, run the terminal with an appropriate elevated privilege level and omit `sudo`:
 
 ```powershell
 python netscan.py -t 192.168.1.0/24
 ```
 
-View command help:
+### Network Scanner Limitations
 
-```bash
-python3 netscan.py --help
-```
+- ARP works only on the local Layer 2 network.
+- Devices that block ARP replies or are isolated on another VLAN may not appear.
+- Administrator/root privileges may be required to send raw packets.
 
-## Example Output
+## Port Scanner (`portscan.py`)
+
+A concurrent TCP port scanner that resolves a hostname or IP address and checks whether selected ports accept connections.
+
+### How It Works
+
+1. The script reads a target, optional starting port, and optional ending port from the command line.
+2. Hostnames are resolved to an IPv4 address with `socket.gethostbyname()`.
+3. The port range is validated so it remains within 1–65535 and starts before or at the end port.
+4. `ThreadPoolExecutor` creates up to 100 worker tasks.
+5. Each worker uses `socket.connect_ex()` to test a TCP connection.
+6. A port is reported when the connection succeeds; results are printed as workers complete.
+
+### Port Scanner Usage
+
+The syntax is:
 
 ```text
-+----------------+-------------------+----------------+
-| IP             | MAC               | VENDOR         |
-+----------------+-------------------+----------------+
-| 192.168.1.1    | aa:bb:cc:dd:ee:ff | Manufacturer   |
-+----------------+-------------------+----------------+
+python3 portscan.py <IP/HOST> [START] [END]
 ```
 
-Vendor names depend on Scapy's local manufacturer database.
+Scan ports 1–65535 on a host:
 
-## Limitations
+```bash
+python3 portscan.py 192.168.1.10
+```
 
-- This scanner uses ARP, so it works only on the local Layer 2 network.
-- The scan may not see devices that block ARP replies or are isolated on another VLAN.
-- The timeout is fixed at one second.
-- Scanning networks you do not own or administer may require permission.
+Scan a custom range:
+
+```bash
+python3 portscan.py 192.168.1.10 20 100
+```
+
+Scan a hostname:
+
+```bash
+python3 portscan.py example.com 80 443
+```
+
+### Port Scanner Example Output
+
+```text
+Scanning 192.168.1.10 (ports 20-100)...
+Open Port Found [22]
+Open Port Found [80]
+```
+
+The results may appear in a different order because connections are checked concurrently. An unreported port is not necessarily closed; a firewall or timeout may hide it.
+
+### Requirements
+
+- Python 3.10 or newer for `int | None` syntax
+- Python 3
+- Scapy and PrettyTable for `netscan.py`
+
+Install the optional repository dependencies:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
 
 ## Ethical Use
 
-Use this tool only on networks and systems you own or are explicitly authorized to test.
+Use these tools only on networks and systems you own or are explicitly authorized to test. Port scanning or ARP scanning systems without permission may be illegal or disruptive.
