@@ -1,6 +1,6 @@
 # Python Network and Port Scanners
 
-This repository contains a local-network ARP scanner and a TCP port scanner.
+This repository contains tools for local-network discovery, TCP port scanning, and HTTPS subdomain discovery.
 
 ## Network Scanner (`netscan.py`)
 
@@ -91,23 +91,62 @@ Scan a hostname:
 python3 portscan.py example.com 80 443
 ```
 
-### Port Scanner Example Output
+Results may appear in a different order because connections are checked concurrently. An unreported port is not necessarily closed; a firewall or timeout may hide it.
 
-```text
-Scanning 192.168.1.10 (ports 20-100)...
-Open Port Found [22]
-Open Port Found [80]
+## Subdomain Scanner (`subscan.py`)
+
+A threaded HTTPS subdomain finder that combines names from a wordlist with a target domain and reports combinations that respond with HTTP status 200.
+
+### How It Works
+
+1. The script accepts a base domain, a wordlist, a thread count, and an optional verbose flag.
+2. It reads each wordlist entry and constructs `https://<word>.<domain>`.
+3. Each thread removes or consumes words through a shared generator and sends an HTTPS GET request.
+4. URLs with HTTP status 200 are collected.
+5. The script prints discovered URLs and the total scan time. An `-v` or `--version` option prints version 1.0.
+
+### Subdomain Scanner Usage
+
+Use the default `wordlist.txt` and 500 threads:
+
+```bash
+python3 subscan.py example.com
 ```
 
-The results may appear in a different order because connections are checked concurrently. An unreported port is not necessarily closed; a firewall or timeout may hide it.
+Use a custom wordlist:
 
-### Requirements
+```bash
+python3 subscan.py -w /path/to/subdomains.txt example.com
+```
 
-- Python 3.10 or newer for `int | None` syntax
-- Python 3
+Use fewer threads and print matches as they are found:
+
+```bash
+python3 subscan.py -t 50 -V example.com
+```
+
+Show command help:
+
+```bash
+python3 subscan.py --help
+```
+
+### Subdomain Scanner Limitations
+
+- Only HTTPS URLs are tested.
+- Only HTTP status 200 is considered a match; redirects and other success statuses are ignored.
+- Connection errors and timeouts are skipped.
+- Wildcard DNS or catch-all web servers can produce false positives.
+- A high thread count can overwhelm the network or target server.
+- The default timeout is five seconds.
+
+## Requirements
+
+- Python 3.10 or newer for `int | None` syntax in `portscan.py`
 - Scapy and PrettyTable for `netscan.py`
+- Requests for `subscan.py`
 
-Install the optional repository dependencies:
+Install dependencies:
 
 ```bash
 python3 -m pip install -r requirements.txt
@@ -115,4 +154,4 @@ python3 -m pip install -r requirements.txt
 
 ## Ethical Use
 
-Use these tools only on networks and systems you own or are explicitly authorized to test. Port scanning or ARP scanning systems without permission may be illegal or disruptive.
+Use these tools only on networks and systems you own or are explicitly authorized to test. Scanning systems without permission may be illegal or disruptive.
