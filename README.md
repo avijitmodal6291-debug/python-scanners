@@ -15,7 +15,7 @@ subscan/
 requirements.txt
 ```
 
-Each scanner has its own directory. Shared dependencies are listed in `requirements.txt` at the repository root.
+Each scanner has its own directory and README with tool-specific details. Shared dependencies are listed in `requirements.txt` at the repository root.
 
 ## Setup
 
@@ -27,7 +27,7 @@ python3 -m pip install -r requirements.txt
 
 ## Network Scanner (`netscan/netscan.py`)
 
-Discovers active devices on a local network and displays IP addresses, MAC addresses, and known manufacturers.
+Discovers active devices on a local network and displays IP addresses, MAC addresses, and known manufacturers. See [`netscan/README.md`](netscan/README.md) for details.
 
 ### How It Works
 
@@ -48,7 +48,7 @@ ARP works only on the local Layer 2 network. Administrator/root privileges may b
 
 ## Port Scanner (`portscan/portscan.py`)
 
-Checks which TCP ports on an IP address or hostname accept connections. It resolves hostnames, validates the requested port range, and checks ports concurrently using up to 100 workers.
+Checks which TCP ports on an IP address or hostname accept connections. It resolves hostnames, validates the requested port range, and checks ports concurrently using up to 100 workers. See [`portscan/README.md`](portscan/README.md) for details.
 
 ### Usage
 
@@ -62,7 +62,7 @@ The first example scans ports 1–65535 by default. Results may print in a diffe
 
 ## Subdomain Scanner (`subscan/subscan.py`)
 
-Tests names from a wordlist by creating HTTPS URLs of the form `https://<word>.<domain>`. It reports URLs returning HTTP status 200. The default wordlist is located beside the script in `subscan/wordlist.txt`.
+Tests names from a wordlist by creating HTTPS URLs of the form `https://<word>.<domain>`. It reports URLs returning HTTP status 200. The default wordlist is located beside the script in `subscan/wordlist.txt`. See [`subscan/README.md`](subscan/README.md) for details.
 
 ### Usage
 
@@ -73,7 +73,7 @@ python3 subscan/subscan.py -t 50 -V example.com
 python3 subscan/subscan.py --help
 ```
 
-Only HTTPS responses with status 200 are reported. Redirects and other success statuses are ignored, and wildcard DNS can produce false positives. Keep the thread count reasonable.
+Only HTTPS responses with status 200 are reported. Redirects and other success statuses are ignored, and wildcard DNS can produce false positives. Thread count is limited to 100.
 
 ## Requirements
 

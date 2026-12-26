@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 
-from argparse import ArgumentParser
+from argparse import ArgumentParser, ArgumentTypeError
+from ipaddress import ip_network
 from scapy.all import Ether, ARP, srp, conf
 from prettytable import PrettyTable
 
@@ -46,12 +47,22 @@ class NetworkScanner:
 
 
 def get_args():
+    def validate_target(target):
+        try:
+            ip_network(target, strict=False)
+        except ValueError as error:
+            raise ArgumentTypeError(f"invalid IPv4 address or network: {target}") from error
+        if ":" in target:
+            raise ArgumentTypeError("ARP scanning supports IPv4 targets only")
+        return target
+
     parser = ArgumentParser(description="Network Scanner")
     parser.add_argument(
         "-t", "--hosts",
         dest="hosts",
         nargs="+",
         required=True,
+        type=validate_target,
         help="Hosts or CIDR ranges to scan (e.g. 192.168.1.0/24)",
     )
     args = parser.parse_args()
